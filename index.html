@@ -1,5 +1,6 @@
 <!doctype html>
-<html lang="zh-Hant"><head>
+<html lang="zh-Hant">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>文鼎補習班｜國二升國三一對一面談管理</title>
@@ -133,17 +134,21 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 28px;color:var(--muted);fon
     <h3>學生資料庫</h3>
     <div class="actions">
       <button type="button" id="btnNew">＋ 新增學生</button>
-      <button type="button" class="secondary" id="btnExport">匯出 CSV</button>
+      <button type="button" class="secondary" id="btnExport">匯出 HTML 全部資料</button>
     </div>
     <div style="margin-top:12px">
       <input type="text" id="searchBox" placeholder="搜尋學生姓名／班級／老師">
     </div>
     <div class="filter-bar">
-      <select id="filterGrade" title="依班級／年級篩選"><option value="">全部班級／年級</option><option value="GRADE:國二">國二（年級）</option><option value="CLASS:國二班">國二班</option></select>
-      <select id="filterTeacher" title="依面談老師篩選"><option value="">全部老師</option><option value="柯老師">柯老師</option></select>
+      <select id="filterGrade" title="依班級／年級篩選">
+        <option value="">全部班級／年級</option>
+      </select>
+      <select id="filterTeacher" title="依面談老師篩選">
+        <option value="">全部老師</option>
+      </select>
     </div>
     <div class="group-row-wrap">
-      <span id="listCountBadge">共 1 位</span>
+      <span id="listCountBadge">共 0 位</span>
       <div>
         <span>分群：</span>
         <select id="groupBySel" title="選擇分群方式">
@@ -153,7 +158,7 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 28px;color:var(--muted);fon
         </select>
       </div>
     </div>
-    <div id="studentList" class="student-list"><div class="student-item active"><div class="student-top"><div class="student-info"><strong>柯小陽</strong><small>國二班 · 柯老師 · 2026-12-17</small></div><div class="student-btns"><button type="button" class="secondary small">編輯</button></div></div></div></div>
+    <div id="studentList" class="student-list"></div>
     <div class="notice" style="margin-top:14px">
       支援本機暫存與雲端同步連線：設定好共用連線網址後，其他老師開啟同一個連結即可共同編輯，免登入帳號密碼。
     </div>
@@ -162,19 +167,19 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 28px;color:var(--muted);fon
   <main>
     <div class="sync-bar no-print">
       <div class="sync-status">
-        <span id="syncDot" class="sync-dot ok"></span>
-        <span id="syncStatusText">已連線共用同步（最後更新 03:37:26）</span>
+        <span id="syncDot" class="sync-dot local"></span>
+        <span id="syncStatusText">目前模式：本機瀏覽器暫存（尚未設定共用連線）</span>
       </div>
       <div class="actions">
         <label style="display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:600;cursor:pointer;margin-right:4px">
-          <input type="checkbox" id="chkAutoPoll" checked="" style="width:auto;margin:0"> 每 15 秒自動同步
+          <input type="checkbox" id="chkAutoPoll" checked style="width:auto;margin:0"> 每 15 秒自動同步
         </label>
         <button type="button" class="secondary small" id="btnPullNow">🔄 立即同步</button>
         <button type="button" class="secondary small" id="btnToggleSyncPanel">🔗 連線設定／教學</button>
       </div>
     </div>
 
-    <div id="syncPanel" class="sync-panel no-print">
+    <div id="syncPanel" class="sync-panel hidden no-print">
       <h4>🔗 多位老師共用連線設定（免登入帳號密碼）</h4>
       <p>只要將 Google 試算表搭配 Apps Script 發布成「任何人皆可存取」的網頁應用程式網址貼入下方，並把這份 HTML 分享給其他老師（或放上共用連結），大家就能同步編輯同一份學生資料與題目設定。</p>
       <div class="field">
@@ -188,8 +193,6 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 28px;color:var(--muted);fon
       <div class="actions" style="margin-top:10px">
         <button type="button" class="secondary small" id="btnPushLocalToCloud">⬆ 將本機現有資料上傳到雲端</button>
         <button type="button" class="secondary small" id="btnCopyGasScript">📋 複製 Apps Script 程式碼</button>
-        <button type="button" class="warn small" id="btnChangeCreds">🔑 修改管理員帳密並下載新檔</button>
-        <button type="button" class="danger small" id="btnLockAdmin">🔒 登出並上鎖設定</button>
       </div>
       <div id="gasScriptHint" style="margin-top:10px;font-size:12px;color:#334155">
         <strong>3 分鐘建立方式：</strong>開一個新的 Google 試算表 → 點選「擴充功能」→「Apps Script」→ 貼上下方程式碼 → 點選「部署」→「新增部署作業」→ 類型選「網頁應用程式」→「誰可以存取」選「<strong>所有人</strong>」→ 複製網址貼到上方即可。
@@ -219,7 +222,7 @@ function doPost(e) {
     if (Array.isArray(body.records)) {
       current.records = body.records;
     }
-    if (body.config &amp;&amp; typeof body.config === 'object') {
+    if (body.config && typeof body.config === 'object') {
       current.config = body.config;
     }
     current.updatedAt = Date.now();
@@ -287,13 +290,13 @@ function doPost(e) {
           <p class="hint" data-sec-hint="sec1">點選左側學生即可修改內容，修改後請按「儲存紀錄」，切換學生或匯出時也會自動同步。</p>
           <div class="grid">
             <div class="field"><label data-lbl="name">學生姓名 *</label><input type="text" data-k="name" placeholder="學生姓名"></div>
-            <div class="field" data-preset-wrap="class"><label data-lbl="class">班級／校別</label><select class="preset-sel no-print"><option value="">▾ 快速選擇參考回答（選取自動帶入，仍可手動編輯）</option><option value="0">國一班</option><option value="1">國二班</option><option value="2">國三班</option></select><input type="text" data-k="class" placeholder="例如：國二A班（可選上方預設或手動輸入）"></div>
+            <div class="field" data-preset-wrap="class"><label data-lbl="class">班級／校別</label><input type="text" data-k="class" placeholder="例如：國二A班（可選上方預設或手動輸入）"></div>
             <div class="field"><label data-lbl="date">面談日期</label><input type="date" data-k="date"></div>
-            <div class="field" data-preset-wrap="teacher"><label data-lbl="teacher">面談老師</label><select class="preset-sel no-print"><option value="">▾ 快速選擇參考回答（選取自動帶入，仍可手動編輯）</option><option value="0">柯老師</option></select><input type="text" data-k="teacher" placeholder="老師姓名（可選上方預設或手動輸入）"></div>
-            <div class="field" data-preset-wrap="exam"><label data-lbl="exam">最近一次段考／主要觀察</label><select class="preset-sel no-print"><option value="">▾ 快速選擇參考回答（選取自動帶入，仍可手動編輯）</option><option value="0">數學穩定進步，英文單字需加強</option><option value="1">理化觀念需重新梳理，計算粗心較多</option><option value="2">各科表現平均，但缺乏衝刺目標</option><option value="3">段考成績起伏較大，考前準備較匆忙</option><option value="4">基礎不錯，具備升國三衝刺潛力</option></select><input type="text" data-k="exam" placeholder="例如：數學進步、英文需加強（可選上方預設或手動輸入）"></div>
+            <div class="field" data-preset-wrap="teacher"><label data-lbl="teacher">面談老師</label><input type="text" data-k="teacher" placeholder="老師姓名（可選上方預設或手動輸入）"></div>
+            <div class="field" data-preset-wrap="exam"><label data-lbl="exam">最近一次段考／主要觀察</label><input type="text" data-k="exam" placeholder="例如：數學進步、英文需加強（可選上方預設或手動輸入）"></div>
             <div class="field" data-select-wrap="overall">
               <label data-lbl="overall">學生自評目前整體狀態</label>
-              <select data-k="overall"><option value="">請選擇（或選「其他」手動填寫）</option><option value="很有方向">很有方向</option><option value="大致穩定">大致穩定</option><option value="有些鬆散">有些鬆散</option><option value="需要重新調整">需要重新調整</option><option value="__OTHER__">✎ 其他（手動填寫）</option></select><input type="text" class="custom-other-input hidden" data-other-for="overall" placeholder="請在此手動填寫自訂內容...">
+              <select data-k="overall"></select>
             </div>
           </div>
         </div>
@@ -302,15 +305,15 @@ function doPost(e) {
           <h2 data-sec-title="sec2">學習現況盤點</h2>
           <p class="hint" data-sec-hint="sec2">請老師帶著學生討論，不是考核；可依學生回答選擇最接近的狀況。</p>
           <div id="ratingLevelsEditor"></div>
-          <div id="ratings"><div style="margin: 12px 0px;"><label>上課專心程度</label><div class="scale"><label><input type="radio" name="rating0" value="1">1<br><small>需要協助</small></label><label><input type="radio" name="rating0" value="2">2<br><small>較不穩定</small></label><label><input type="radio" name="rating0" value="3">3<br><small>普通</small></label><label><input type="radio" name="rating0" value="4">4<br><small>大致穩定</small></label><label><input type="radio" name="rating0" value="5">5<br><small>很穩定</small></label></div></div><div style="margin: 12px 0px;"><label>課後自主複習</label><div class="scale"><label><input type="radio" name="rating1" value="1">1<br><small>需要協助</small></label><label><input type="radio" name="rating1" value="2">2<br><small>較不穩定</small></label><label><input type="radio" name="rating1" value="3">3<br><small>普通</small></label><label><input type="radio" name="rating1" value="4">4<br><small>大致穩定</small></label><label><input type="radio" name="rating1" value="5">5<br><small>很穩定</small></label></div></div><div style="margin: 12px 0px;"><label>作業完成與訂正</label><div class="scale"><label><input type="radio" name="rating2" value="1">1<br><small>需要協助</small></label><label><input type="radio" name="rating2" value="2">2<br><small>較不穩定</small></label><label><input type="radio" name="rating2" value="3">3<br><small>普通</small></label><label><input type="radio" name="rating2" value="4">4<br><small>大致穩定</small></label><label><input type="radio" name="rating2" value="5">5<br><small>很穩定</small></label></div></div><div style="margin: 12px 0px;"><label>遇到難題的處理態度</label><div class="scale"><label><input type="radio" name="rating3" value="1">1<br><small>需要協助</small></label><label><input type="radio" name="rating3" value="2">2<br><small>較不穩定</small></label><label><input type="radio" name="rating3" value="3">3<br><small>普通</small></label><label><input type="radio" name="rating3" value="4">4<br><small>大致穩定</small></label><label><input type="radio" name="rating3" value="5">5<br><small>很穩定</small></label></div></div><div style="margin: 12px 0px;"><label>時間管理與自律</label><div class="scale"><label><input type="radio" name="rating4" value="1">1<br><small>需要協助</small></label><label><input type="radio" name="rating4" value="2">2<br><small>較不穩定</small></label><label><input type="radio" name="rating4" value="3">3<br><small>普通</small></label><label><input type="radio" name="rating4" value="4">4<br><small>大致穩定</small></label><label><input type="radio" name="rating4" value="5">5<br><small>很穩定</small></label></div></div><div style="margin: 12px 0px;"><label>考前準備習慣</label><div class="scale"><label><input type="radio" name="rating5" value="1">1<br><small>需要協助</small></label><label><input type="radio" name="rating5" value="2">2<br><small>較不穩定</small></label><label><input type="radio" name="rating5" value="3">3<br><small>普通</small></label><label><input type="radio" name="rating5" value="4">4<br><small>大致穩定</small></label><label><input type="radio" name="rating5" value="5">5<br><small>很穩定</small></label></div></div></div>
+          <div id="ratings"></div>
           <div id="ratingsAddBar" class="cfg-add-bar hidden no-print">
             <button type="button" class="warn small" id="btnAddRating">＋ 新增一項評量題目</button>
           </div>
           <div class="grid" style="margin-top:14px">
-            <div class="field" data-preset-wrap="strength"><label data-lbl="strength">目前最有把握的科目／單元</label><select class="preset-sel no-print"><option value="">▾ 快速選擇參考回答（選取自動帶入，仍可手動編輯）</option><option value="0">國文（閱讀理解與語感佳）</option><option value="1">英文（單字量與文法基礎不錯）</option><option value="2">數學（計算與邏輯理解穩定）</option><option value="3">自然／理化（實驗與觀念理解快）</option><option value="4">社會科（記憶與整理能力佳）</option></select><textarea data-k="strength" placeholder="可從上方選單帶入，或直接手動填寫"></textarea></div>
-            <div class="field" data-preset-wrap="weakness"><label data-lbl="weakness">目前最需要協助的科目／單元</label><select class="preset-sel no-print"><option value="">▾ 快速選擇參考回答（選取自動帶入，仍可手動編輯）</option><option value="0">數學（幾何推理與應用題易卡關）</option><option value="1">英文（文法時態與長篇閱讀較弱）</option><option value="2">理化（公式換算與觀念整合需加強）</option><option value="3">國文（文言文與題意判讀需練習）</option><option value="4">社會（歷史脈絡與地理圖表易混淆）</option></select><textarea data-k="weakness" placeholder="可從上方選單帶入，或直接手動填寫"></textarea></div>
-            <div class="field full" data-preset-wrap="challenge"><label data-lbl="challenge">學生認為目前最大的困難</label><select class="preset-sel no-print"><option value="">▾ 快速選擇參考回答（選取自動帶入，仍可手動編輯）</option><option value="0">上課聽得懂，但回家自己寫題目容易卡住</option><option value="1">知道要複習，但回家容易滑手機、拖延到太晚</option><option value="2">學校作業與補習較多，不知道如何分配自主讀書時間</option><option value="3">考前才臨時抱佛腳，平時沒有整理錯題的習慣</option><option value="4">遇到不會的題目容易放棄，較少主動發問</option></select><textarea data-k="challenge" placeholder="可從上方選單帶入常見狀況，或直接手動補充"></textarea></div>
-            <div class="field full" data-preset-wrap="teacherNotes"><label data-lbl="teacherNotes">老師觀察與補充</label><select class="preset-sel no-print"><option value="">▾ 快速選擇參考回答（選取自動帶入，仍可手動編輯）</option><option value="0">學生態度配合、願意溝通，適合從每天固定短時段任務開始建立信心。</option><option value="1">理解能力不差，主要問題在於課後缺乏複習與錯題訂正。</option><option value="2">容易受同儕或手機影響專注度，建議與家長配合規範晚間使用時間。</option><option value="3">對升國三已有危機意識，需要老師協助拆解具體每週進度。</option></select><textarea data-k="teacherNotes" placeholder="可從上方選單帶入觀察重點，或直接手動填寫"></textarea></div>
+            <div class="field" data-preset-wrap="strength"><label data-lbl="strength">目前最有把握的科目／單元</label><textarea data-k="strength" placeholder="可從上方選單帶入，或直接手動填寫"></textarea></div>
+            <div class="field" data-preset-wrap="weakness"><label data-lbl="weakness">目前最需要協助的科目／單元</label><textarea data-k="weakness" placeholder="可從上方選單帶入，或直接手動填寫"></textarea></div>
+            <div class="field full" data-preset-wrap="challenge"><label data-lbl="challenge">學生認為目前最大的困難</label><textarea data-k="challenge" placeholder="可從上方選單帶入常見狀況，或直接手動補充"></textarea></div>
+            <div class="field full" data-preset-wrap="teacherNotes"><label data-lbl="teacherNotes">老師觀察與補充</label><textarea data-k="teacherNotes" placeholder="可從上方選單帶入觀察重點，或直接手動填寫"></textarea></div>
           </div>
         </div>
       </section>
@@ -320,15 +323,15 @@ function doPost(e) {
           <h2 data-sec-title="sec3">生活步調與時間使用</h2>
           <p class="hint" data-sec-hint="sec3">以平常上課日為主，掌握睡眠、課業、補習與休閒是否平衡。</p>
           <div class="grid">
-            <div class="field" data-preset-wrap="wake"><label data-lbl="wake">平日大約幾點起床？</label><select class="preset-sel no-print"><option value="">▾ 快速選擇參考回答（選取自動帶入，仍可手動編輯）</option><option value="0">06:00</option><option value="1">06:30</option><option value="2">06:50</option><option value="3">07:00</option><option value="4">07:15</option></select><input type="text" data-k="wake" placeholder="例如：06:30（可選上方預設或手動輸入）"></div>
-            <div class="field" data-preset-wrap="sleep"><label data-lbl="sleep">平日大約幾點睡覺？</label><select class="preset-sel no-print"><option value="">▾ 快速選擇參考回答（選取自動帶入，仍可手動編輯）</option><option value="0">22:30</option><option value="1">23:00</option><option value="2">23:30</option><option value="3">00:00</option><option value="4">00:30 以後</option></select><input type="text" data-k="sleep" placeholder="例如：23:00（可選上方預設或手動輸入）"></div>
+            <div class="field" data-preset-wrap="wake"><label data-lbl="wake">平日大約幾點起床？</label><input type="text" data-k="wake" placeholder="例如：06:30（可選上方預設或手動輸入）"></div>
+            <div class="field" data-preset-wrap="sleep"><label data-lbl="sleep">平日大約幾點睡覺？</label><input type="text" data-k="sleep" placeholder="例如：23:00（可選上方預設或手動輸入）"></div>
             <div class="field" data-select-wrap="screen">
               <label data-lbl="screen">每天手機／遊戲／影音時間</label>
-              <select data-k="screen"><option value="">請選擇（或選「其他」手動填寫）</option><option value="少於 1 小時">少於 1 小時</option><option value="1～2 小時">1～2 小時</option><option value="2～3 小時">2～3 小時</option><option value="3 小時以上">3 小時以上</option><option value="不太確定">不太確定</option><option value="__OTHER__">✎ 其他（手動填寫）</option></select><input type="text" class="custom-other-input hidden" data-other-for="screen" placeholder="請在此手動填寫自訂內容...">
+              <select data-k="screen"></select>
             </div>
-            <div class="field" data-preset-wrap="distraction"><label data-lbl="distraction">目前最容易被什麼打亂時間？</label><select class="preset-sel no-print"><option value="">▾ 快速選擇參考回答（選取自動帶入，仍可手動編輯）</option><option value="0">手機通知／短影音／社群</option><option value="1">線上遊戲／手遊</option><option value="2">回家先躺床休息結果睡著</option><option value="3">拖延症、不知道從哪一科開始</option><option value="4">同學聊天或臨時邀約</option></select><input type="text" data-k="distraction" placeholder="手機、拖延、臨時活動……（可選上方預設或手動輸入）"></div>
-            <div class="field full" data-preset-wrap="hobby"><label data-lbl="hobby">平常最常做的休閒活動</label><select class="preset-sel no-print"><option value="">▾ 快速選擇參考回答（選取自動帶入，仍可手動編輯）</option><option value="0">打球／戶外運動</option><option value="1">玩手遊／電腦遊戲</option><option value="2">看 YouTube／追劇／聽音樂</option><option value="3">看漫畫／小說／畫畫</option><option value="4">跟朋友聊天逛街</option></select><input type="text" data-k="hobby" placeholder="運動、遊戲、追劇、朋友相處……（可選上方預設或手動輸入）"></div>
-            <div class="field full" data-preset-wrap="lifeChange"><label data-lbl="lifeChange">目前生活中最想調整的一件事</label><select class="preset-sel no-print"><option value="">▾ 快速選擇參考回答（選取自動帶入，仍可手動編輯）</option><option value="0">減少睡前滑手機時間，提早 30 分鐘就寢</option><option value="1">放學回家先完成作業與複習，再使用手機</option><option value="2">戒掉邊寫作業邊看訊息的習慣，提升專注度</option><option value="3">固定每週運動 2 次，改善精神與作息</option></select><textarea data-k="lifeChange" placeholder="可從上方選單帶入，或直接手動填寫"></textarea></div>
+            <div class="field" data-preset-wrap="distraction"><label data-lbl="distraction">目前最容易被什麼打亂時間？</label><input type="text" data-k="distraction" placeholder="手機、拖延、臨時活動……（可選上方預設或手動輸入）"></div>
+            <div class="field full" data-preset-wrap="hobby"><label data-lbl="hobby">平常最常做的休閒活動</label><input type="text" data-k="hobby" placeholder="運動、遊戲、追劇、朋友相處……（可選上方預設或手動輸入）"></div>
+            <div class="field full" data-preset-wrap="lifeChange"><label data-lbl="lifeChange">目前生活中最想調整的一件事</label><textarea data-k="lifeChange" placeholder="可從上方選單帶入，或直接手動填寫"></textarea></div>
           </div>
         </div>
 
@@ -347,7 +350,7 @@ function doPost(e) {
                   <th data-wcol="3">備註</th>
                 </tr>
               </thead>
-              <tbody id="weekRows"><tr><th>星期一</th><td><input type="text" data-week="0-after" placeholder="填寫安排"></td><td><input type="text" data-week="0-evening" placeholder="填寫安排"></td><td><input type="text" data-week="0-fun" placeholder="填寫安排"></td><td><input type="text" data-week="0-memo" placeholder="填寫安排"></td></tr><tr><th>星期二</th><td><input type="text" data-week="1-after" placeholder="填寫安排"></td><td><input type="text" data-week="1-evening" placeholder="填寫安排"></td><td><input type="text" data-week="1-fun" placeholder="填寫安排"></td><td><input type="text" data-week="1-memo" placeholder="填寫安排"></td></tr><tr><th>星期三</th><td><input type="text" data-week="2-after" placeholder="填寫安排"></td><td><input type="text" data-week="2-evening" placeholder="填寫安排"></td><td><input type="text" data-week="2-fun" placeholder="填寫安排"></td><td><input type="text" data-week="2-memo" placeholder="填寫安排"></td></tr><tr><th>星期四</th><td><input type="text" data-week="3-after" placeholder="填寫安排"></td><td><input type="text" data-week="3-evening" placeholder="填寫安排"></td><td><input type="text" data-week="3-fun" placeholder="填寫安排"></td><td><input type="text" data-week="3-memo" placeholder="填寫安排"></td></tr><tr><th>星期五</th><td><input type="text" data-week="4-after" placeholder="填寫安排"></td><td><input type="text" data-week="4-evening" placeholder="填寫安排"></td><td><input type="text" data-week="4-fun" placeholder="填寫安排"></td><td><input type="text" data-week="4-memo" placeholder="填寫安排"></td></tr></tbody>
+              <tbody id="weekRows"></tbody>
             </table>
           </div>
 
@@ -363,7 +366,7 @@ function doPost(e) {
                   <th data-weekend-col="3">備註</th>
                 </tr>
               </thead>
-              <tbody id="weekendRows"><tr><th>星期六</th><td><input type="text" data-week="5-morning" placeholder="可填時段與安排"></td><td><input type="text" data-week="5-afternoon" placeholder="可填時段與安排"></td><td><input type="text" data-week="5-evening" placeholder="可填時段與安排"></td><td><input type="text" data-week="5-memo" placeholder="可填時段與安排"></td></tr><tr><th>星期日</th><td><input type="text" data-week="6-morning" placeholder="可填時段與安排"></td><td><input type="text" data-week="6-afternoon" placeholder="可填時段與安排"></td><td><input type="text" data-week="6-evening" placeholder="可填時段與安排"></td><td><input type="text" data-week="6-memo" placeholder="可填時段與安排"></td></tr></tbody>
+              <tbody id="weekendRows"></tbody>
             </table>
           </div>
         </div>
@@ -376,22 +379,22 @@ function doPost(e) {
           <div class="grid">
             <div class="field" data-select-wrap="studyTime">
               <label data-lbl="studyTime">平日每天可安排自主讀書時間</label>
-              <select data-k="studyTime"><option value="">請選擇（或選「其他」手動填寫）</option><option value="30 分鐘內">30 分鐘內</option><option value="30～60 分鐘">30～60 分鐘</option><option value="1～1.5 小時">1～1.5 小時</option><option value="1.5～2 小時">1.5～2 小時</option><option value="依當天課表調整">依當天課表調整</option><option value="__OTHER__">✎ 其他（手動填寫）</option></select><input type="text" class="custom-other-input hidden" data-other-for="studyTime" placeholder="請在此手動填寫自訂內容...">
+              <select data-k="studyTime"></select>
             </div>
             <div class="field" data-select-wrap="bestTime">
               <label data-lbl="bestTime">最適合自己的讀書時段</label>
-              <select data-k="bestTime"><option value="">請選擇（或選「其他」手動填寫）</option><option value="放學後">放學後</option><option value="晚餐前">晚餐前</option><option value="晚餐後">晚餐後</option><option value="補習下課後">補習下課後</option><option value="假日白天">假日白天</option><option value="__OTHER__">✎ 其他（手動填寫）</option></select><input type="text" class="custom-other-input hidden" data-other-for="bestTime" placeholder="請在此手動填寫自訂內容...">
+              <select data-k="bestTime"></select>
             </div>
-            <div class="field full" data-preset-wrap="weekdayPlan"><label data-lbl="weekdayPlan">平日讀書安排（具體寫出科目／任務）</label><select class="preset-sel no-print"><option value="">▾ 快速選擇參考回答（選取自動帶入，仍可手動編輯）</option><option value="0">週一、週四：數學錯題訂正 25 分鐘＋練習 5 題 ／ 週二、週五：英文單字 15 個＋文法練習…</option><option value="1">每天放學後先花 30 分鐘完成當日學校作業，晚間補習後花 15 分鐘快速瀏覽當日筆記。</option><option value="2">平日每天固定 21:00～22:00 為專注讀書時段（手機放客廳），輪流複習英、數、理化。</option></select><textarea data-k="weekdayPlan" placeholder="可從上方選單帶入範本再修改，或直接手動填寫"></textarea></div>
-            <div class="field full" data-preset-wrap="weekendPlan"><label data-lbl="weekendPlan">假日讀書安排</label><select class="preset-sel no-print"><option value="">▾ 快速選擇參考回答（選取自動帶入，仍可手動編輯）</option><option value="0">週六上午：複習本週數學與理化不熟單元（1.5 小時） ／ 週日下午：背誦英文單字＋完成學校作業，…</option><option value="1">週六白天完成所有學校作業與補習考卷訂正；週日上午安排 2 小時複習國一、國二舊進度。</option><option value="2">假日每天至少安排一段 90 分鐘完整讀書時間，其餘時間正常休閒運動。</option></select><textarea data-k="weekendPlan" placeholder="可從上方選單帶入範本再修改，或直接手動填寫"></textarea></div>
-            <div class="field full" data-preset-wrap="tasks"><label data-lbl="tasks">目前最需要補強的三個學習任務</label><select class="preset-sel no-print"><option value="">▾ 快速選擇參考回答（選取自動帶入，仍可手動編輯）</option><option value="0">1. 每日背誦 15 個英文單字並搭配例句 ／ 2. 每週完成數學講義錯題重算 ／ 3. 理化基…</option><option value="1">1. 建立每日 30 分鐘無手機專注讀書習慣 ／ 2. 補齊過去未訂正的段考與小考考卷 ／ 3.…</option><option value="2">1. 練習拆解數學應用題題意 ／ 2. 英文文法句型整理筆記 ／ 3. 考前兩週開始規劃各科複習…</option></select><textarea data-k="tasks" placeholder="可從上方選單逐項點選加入，或直接手動填寫"></textarea></div>
+            <div class="field full" data-preset-wrap="weekdayPlan"><label data-lbl="weekdayPlan">平日讀書安排（具體寫出科目／任務）</label><textarea data-k="weekdayPlan" placeholder="可從上方選單帶入範本再修改，或直接手動填寫"></textarea></div>
+            <div class="field full" data-preset-wrap="weekendPlan"><label data-lbl="weekendPlan">假日讀書安排</label><textarea data-k="weekendPlan" placeholder="可從上方選單帶入範本再修改，或直接手動填寫"></textarea></div>
+            <div class="field full" data-preset-wrap="tasks"><label data-lbl="tasks">目前最需要補強的三個學習任務</label><textarea data-k="tasks" placeholder="可從上方選單逐項點選加入，或直接手動填寫"></textarea></div>
           </div>
         </div>
 
         <div class="card">
           <h2 data-sec-title="sec6">每週執行檢核</h2>
           <p class="hint" data-sec-hint="sec6">用來確認是否做到，不以打勾數量評斷學生。</p>
-          <div class="checks" id="habits"><label><input type="checkbox" data-check="h1"> 當天課程當天複習</label><label><input type="checkbox" data-check="h2"> 不懂的題目有主動詢問</label><label><input type="checkbox" data-check="h3"> 作業有安排時間完成</label><label><input type="checkbox" data-check="h4"> 有整理錯題或訂正</label><label><input type="checkbox" data-check="h5"> 有安排休息與休閒</label><label><input type="checkbox" data-check="h6"> 睡前準備隔天用品</label></div>
+          <div class="checks" id="habits"></div>
           <div id="habitsAddBar" class="cfg-add-bar hidden no-print">
             <button type="button" class="warn small" id="btnAddHabit">＋ 新增一項檢核項目</button>
           </div>
@@ -402,27 +405,27 @@ function doPost(e) {
         <div class="card">
           <h2 data-sec-title="sec7">升國三前的三個改善目標</h2>
           <p class="hint" data-sec-hint="sec7">每次先設定 1～3 項真正做得到的行動，避免目標太多、最後無法落實。</p>
-          <div id="goals"><div class="goalrow"><div class="field"><label>目標 1</label><input type="text" value="學習習慣" data-goal="0-type"></div><div class="field"><label>我要採取的具體行動</label><input type="text" data-goal="0-action" placeholder="例如：每天複習數學15分鐘"></div><div class="field"><label>如何確認自己做到</label><input type="text" data-goal="0-measure" placeholder="例如：一週完成至少4天"></div></div><div class="goalrow"><div class="field"><label>目標 2</label><input type="text" value="時間管理" data-goal="1-type"></div><div class="field"><label>我要採取的具體行動</label><input type="text" data-goal="1-action" placeholder="例如：每天複習數學15分鐘"></div><div class="field"><label>如何確認自己做到</label><input type="text" data-goal="1-measure" placeholder="例如：一週完成至少4天"></div></div><div class="goalrow"><div class="field"><label>目標 3</label><input type="text" value="生活作息／休閒平衡" data-goal="2-type"></div><div class="field"><label>我要採取的具體行動</label><input type="text" data-goal="2-action" placeholder="例如：每天複習數學15分鐘"></div><div class="field"><label>如何確認自己做到</label><input type="text" data-goal="2-measure" placeholder="例如：一週完成至少4天"></div></div></div>
+          <div id="goals"></div>
           <div id="goalsAddBar" class="cfg-add-bar hidden no-print">
             <button type="button" class="warn small" id="btnAddGoal">＋ 新增一個目標列</button>
           </div>
           <div class="field" data-preset-wrap="promise" style="margin-top:14px">
             <label data-lbl="promise">學生給自己的話／升國三前希望做到的事</label>
-            <select class="preset-sel no-print"><option value="">▾ 快速選擇參考回答（選取自動帶入，仍可手動編輯）</option><option value="0">升國三前把基礎補齊，不再拖延到考前才熬夜！</option><option value="1">每天至少專心讀書 1 小時，讓自己對會考更有信心。</option><option value="2">管好手機時間，用穩定的習慣迎接國三衝刺！</option></select><textarea data-k="promise" placeholder="可從上方選單帶入，或直接手動填寫"></textarea>
+            <textarea data-k="promise" placeholder="可從上方選單帶入，或直接手動填寫"></textarea>
           </div>
         </div>
 
         <div class="card">
           <h2 data-sec-title="sec8">老師的支持與追蹤</h2>
           <div class="grid">
-            <div class="field" data-preset-wrap="support"><label data-lbl="support">老師願意提供的協助</label><select class="preset-sel no-print"><option value="">▾ 快速選擇參考回答（選取自動帶入，仍可手動編輯）</option><option value="0">每週抽空 10 分鐘檢查錯題本與讀書計畫執行進度</option><option value="1">協助拆解每週數學／理化重點練習題目</option><option value="2">提供額外加強練習卷並針對弱點觀念一對一講解</option><option value="3">定期與學生確認狀態，適時調整讀書負荷</option></select><textarea data-k="support" placeholder="可從上方選單帶入，或直接手動填寫"></textarea></div>
-            <div class="field" data-preset-wrap="parentNote"><label data-lbl="parentNote">需要家長配合或溝通的事項（選填）</label><select class="preset-sel no-print"><option value="">▾ 快速選擇參考回答（選取自動帶入，仍可手動編輯）</option><option value="0">請家長協助晚間讀書時段（如 21:00～22:00）統一保管手機</option><option value="1">請家長協助留意就寢時間，避免熬夜影響隔天上課精神</option><option value="2">目前學生很有意願調整，請多給予正向鼓勵與肯定</option><option value="3">暫無特別需配合事項，持續保持親師聯繫即可</option></select><textarea data-k="parentNote" placeholder="可從上方選單帶入，或直接手動填寫"></textarea></div>
+            <div class="field" data-preset-wrap="support"><label data-lbl="support">老師願意提供的協助</label><textarea data-k="support" placeholder="可從上方選單帶入，或直接手動填寫"></textarea></div>
+            <div class="field" data-preset-wrap="parentNote"><label data-lbl="parentNote">需要家長配合或溝通的事項（選填）</label><textarea data-k="parentNote" placeholder="可從上方選單帶入，或直接手動填寫"></textarea></div>
             <div class="field"><label data-lbl="followDate">下次追蹤日期</label><input type="date" data-k="followDate"></div>
             <div class="field" data-select-wrap="followStatus">
               <label data-lbl="followStatus">追蹤結果</label>
-              <select data-k="followStatus"><option value="">尚未追蹤</option><option value="有持續做到">有持續做到</option><option value="部分做到，需微調">部分做到，需微調</option><option value="遇到困難，需要協助">遇到困難，需要協助</option><option value="下次面談再確認">下次面談再確認</option><option value="__OTHER__">✎ 其他（手動填寫）</option></select><input type="text" class="custom-other-input hidden" data-other-for="followStatus" placeholder="請在此手動填寫自訂內容...">
+              <select data-k="followStatus"></select>
             </div>
-            <div class="field full" data-preset-wrap="followNotes"><label data-lbl="followNotes">追蹤紀錄／下一步</label><select class="preset-sel no-print"><option value="">▾ 快速選擇參考回答（選取自動帶入，仍可手動編輯）</option><option value="0">兩週後檢視錯題訂正本與平日讀書執行紀錄，視情況微調時段。</option><option value="1">下次小考後一起檢討準備方式是否有效，確認弱科進步幅度。</option><option value="2">下週先確認每日作息與手機控管是否順利執行。</option></select><textarea data-k="followNotes" placeholder="可從上方選單帶入，或直接手動填寫"></textarea></div>
+            <div class="field full" data-preset-wrap="followNotes"><label data-lbl="followNotes">追蹤紀錄／下一步</label><textarea data-k="followNotes" placeholder="可從上方選單帶入，或直接手動填寫"></textarea></div>
           </div>
         </div>
 
@@ -430,7 +433,7 @@ function doPost(e) {
           <h2 data-sec-title="sec9">本次面談摘要</h2>
           <div class="field" data-preset-wrap="summary">
             <label data-lbl="summary">用 3～5 句話整理這位學生目前的狀況、優先改善方向與老師提醒</label>
-            <select class="preset-sel no-print"><option value="">▾ 快速選擇參考回答（選取自動帶入，仍可手動編輯）</option><option value="0">目前上課理解力良好，但課後缺乏固定複習節奏。升國三前優先建立「平日固定短時段讀書＋錯題訂正」習慣…</option><option value="1">學生對升國三已有目標感，主要需改善時間分配與手機干擾問題。已共同訂定平日與假日讀書計畫，老師將每…</option><option value="2">目前基礎尚可但容易在難題卡關且較少發問。鼓勵學生多利用課後時間向老師提問，並透過每週小目標逐步累…</option></select><textarea data-k="summary" placeholder="可從上方選單帶入摘要句型再微調，或直接手動填寫"></textarea>
+            <textarea data-k="summary" placeholder="可從上方選單帶入摘要句型再微調，或直接手動填寫"></textarea>
           </div>
         </div>
       </section>
@@ -440,8 +443,53 @@ function doPost(e) {
 
 <footer>文鼎補習班｜支援本機瀏覽器暫存與共用連線同步（免登入）。請依補習班個資管理規範保管及定期匯出備份。</footer>
 
+<div id="pwdModal" class="no-print" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:99999;align-items:center;justify-content:center">
+  <div style="background:#fff;border-radius:12px;padding:20px 22px;width:min(340px,90vw);box-shadow:0 10px 40px rgba(0,0,0,.3)">
+    <div id="pwdTitle" style="font-weight:700;font-size:15px;margin-bottom:12px"></div>
+    <input type="password" id="pwdInput" placeholder="請輸入管理密碼" autocomplete="off" style="width:100%;box-sizing:border-box;padding:9px 10px;font-size:15px;border:1px solid #cbd5e1;border-radius:8px">
+    <div id="pwdError" style="color:#dc2626;font-size:13px;min-height:18px;margin-top:6px"></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px">
+      <button type="button" class="secondary" id="btnPwdCancel">取消</button>
+      <button type="button" class="success" id="btnPwdOk">確定</button>
+    </div>
+  </div>
+</div>
+
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <script>
+// ===== 管理密碼（防止老師誤觸「連線設定」「編輯題目」）=====
+// 要更改密碼，請修改下面這一行引號內的文字
+var ADMIN_PASSWORD = 'wd2026';
+var adminUnlocked = false; // 本次開啟頁面輸入正確後，不需重複輸入；重新整理頁面會重新鎖上
+var pwdCallback = null;
+function requireAdminPassword(actionName, onSuccess) {
+  if (adminUnlocked) { onSuccess(); return; }
+  pwdCallback = onSuccess;
+  document.getElementById('pwdTitle').textContent = '🔒 ' + actionName + '（需要管理密碼）';
+  document.getElementById('pwdError').textContent = '';
+  var inp = document.getElementById('pwdInput');
+  inp.value = '';
+  document.getElementById('pwdModal').style.display = 'flex';
+  setTimeout(function () { inp.focus(); }, 50);
+}
+function closePwdModal() {
+  document.getElementById('pwdModal').style.display = 'none';
+  pwdCallback = null;
+}
+function submitPwd() {
+  var v = document.getElementById('pwdInput').value;
+  if (v === ADMIN_PASSWORD) {
+    adminUnlocked = true;
+    var cb = pwdCallback;
+    closePwdModal();
+    if (cb) cb();
+  } else {
+    document.getElementById('pwdError').textContent = '密碼錯誤，請再試一次。';
+    document.getElementById('pwdInput').value = '';
+    document.getElementById('pwdInput').focus();
+  }
+}
+
 var STORAGE_KEY = 'wd_interviews';
 var CONFIG_KEY = 'wd_interview_config_v1';
 var SYNC_URL_KEY = 'wd_interview_sync_url_v1';
@@ -1249,7 +1297,7 @@ function saveAll(skipCloud) {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
   } catch (e) {
-    alert('儲存失敗，請記得匯出 CSV 備份。');
+    alert('儲存失敗，請記得匯出 HTML 備份。');
   }
   if (!skipCloud && getSyncUrl()) {
     pushToCloud(false);
@@ -1846,8 +1894,8 @@ function exportFullPDF() {
   window.print();
 }
 
-function buildCleanPdfContainer() {
-  var r = getCurrent();
+function buildCleanPdfContainer(recArg) {
+  var r = recArg || getCurrent();
   var d = (r && r.data) ? r.data : {};
   var rt = (r && r.ratings) ? r.ratings : {};
   var ck = (r && r.checks) ? r.checks : {};
@@ -2055,216 +2103,48 @@ function downloadDirectPDF() {
   });
 }
 
-function exportCSV() {
+function exportHTMLBackup() {
   readFormToCurrent();
   saveAll(true);
-  var cols = ['姓名', '班級', '面談日期', '老師', '整體狀態', '優勢', '待補強', '主要困難', '生活調整', '平日讀書計畫', '假日讀書計畫', '改善目標', '老師觀察', '面談摘要', '下次追蹤日期', '追蹤結果'];
-  var rows = [cols];
+  if (!records.length) { alert('目前沒有任何學生資料可匯出。'); return; }
+
+  var toc = '';
+  var body = '';
   for (var i = 0; i < records.length; i++) {
     var d = records[i].data || {};
-    var g = records[i].goals || {};
-    var goalArr = [];
-    for (var idx = 0; idx < cfg.defaultGoals.length; idx++) {
-      goalArr.push((g[idx + '-type'] || '') + ': ' + (g[idx + '-action'] || ''));
-    }
-    rows.push([
-      d.name, d.class, d.date, d.teacher, d.overall, d.strength, d.weakness,
-      d.challenge, d.lifeChange, d.weekdayPlan, d.weekendPlan, goalArr.join('；'),
-      d.teacherNotes, d.summary, d.followDate, d.followStatus
-    ]);
+    var title = (d.name || '（未填姓名）') + (d.class ? '｜' + d.class : '') + (d.date ? '｜' + d.date : '');
+    toc += '<li><a href="#stu' + i + '">' + esc(title) + '</a></li>';
+    var c = buildCleanPdfContainer(records[i]);
+    body += '<section id="stu' + i + '" class="stu"><div class="back"><a href="#top">↑ 回到目錄</a></div>' + c.innerHTML + '</section>';
   }
-  var lines = [];
-  for (var r = 0; r < rows.length; r++) {
-    var line = [];
-    for (var c = 0; c < rows[r].length; c++) {
-      var val = rows[r][c];
-      line.push('"' + String(val == null ? '' : val).replace(/"/g, '""') + '"');
-    }
-    lines.push(line.join(','));
-  }
-  var csvText = '\ufeff' + lines.join('\r\n');
-  var blob = new Blob([csvText], { type: 'text/csv;charset=utf-8' });
+
+  var html = '<!DOCTYPE html>\n<html lang="zh-Hant"><head><meta charset="utf-8">' +
+    '<meta name="viewport" content="width=device-width,initial-scale=1">' +
+    '<title>' + esc(cfg.headerTitle) + '－全部資料備份 ' + esc(todayStr()) + '</title>' +
+    '<style>body{margin:0;background:#eef2f6;font-family:"Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;color:#1f2f3d}' +
+    '.page{max-width:760px;margin:0 auto;padding:16px}' +
+    '.top{background:#fff;border-radius:10px;padding:14px 18px;margin-bottom:14px}' +
+    '.top h1{font-size:20px;margin:0 0 4px;color:#173b59}.top p{margin:2px 0;font-size:13px;color:#52687a}' +
+    '.top ol{columns:2;font-size:14px;line-height:1.8}' +
+    '.stu{background:#fff;border-radius:10px;padding:10px 12px;margin-bottom:16px}' +
+    '.back{text-align:right;font-size:12px}' +
+    '@media print{body{background:#fff}.top ol{columns:2}.stu{page-break-before:always;border-radius:0}.back{display:none}}' +
+    '</style></head><body><div class="page" id="top">' +
+    '<div class="top"><h1>' + esc(cfg.headerTitle) + '－全部資料備份</h1>' +
+    '<p>匯出日期：' + esc(todayStr()) + '｜共 ' + records.length + ' 位學生</p>' +
+    '<p>此檔可直接用瀏覽器開啟查看或列印。</p>' +
+    '<ol>' + toc + '</ol></div>' + body + '</div>' +
+    '</body></html>';
+
+  var blob = new Blob(['\ufeff' + html], { type: 'text/html;charset=utf-8' });
   var url = URL.createObjectURL(blob);
   var a = document.createElement('a');
   a.href = url;
-  a.download = '文鼎_國二升國三面談彙整.csv';
+  a.download = '文鼎面談表_全部資料備份_' + todayStr() + '.html';
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
   setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
-}
-
-
-var ADMIN_USER_HASH = "d0a9ee98f6b708912cf1b8b5aa0804eccea817df92efac122214f516fd55636c";
-var ADMIN_PASS_HASH = "fe714ddc2bd5ea11b29593e6bd37e6b8e513e8e461c3472cc0ee14369633071e";
-var ADMIN_AUTH_KEY = "wd_admin_unlocked_v1";
-
-function isAdminUnlocked() {
-  try {
-    return sessionStorage.getItem(ADMIN_AUTH_KEY) === "1";
-  } catch (e) {
-    return false;
-  }
-}
-
-function setAdminUnlocked(val) {
-  try {
-    if (val) sessionStorage.setItem(ADMIN_AUTH_KEY, "1");
-    else sessionStorage.removeItem(ADMIN_AUTH_KEY);
-  } catch (e) {}
-}
-
-function sha256Simple(str) {
-  if (window.crypto && window.crypto.subtle && window.TextEncoder) {
-    var enc = new TextEncoder().encode(str);
-    return window.crypto.subtle.digest("SHA-256", enc).then(function (buf) {
-      var bytes = new Uint8Array(buf);
-      var hex = "";
-      for (var i = 0; i < bytes.length; i++) {
-        var h = bytes[i].toString(16);
-        if (h.length < 2) h = "0" + h;
-        hex += h;
-      }
-      return hex;
-    });
-  }
-  function rightRotate(value, amount) {
-    return (value >>> amount) | (value << (32 - amount));
-  }
-  var mathPow = Math.pow;
-  var maxWord = mathPow(2, 32);
-  var lengthProperty = "length";
-  var i, j;
-  var result = "";
-  var words = [];
-  var asciiBitLength = str[lengthProperty] * 8;
-  var hash = sha256Simple._hash = sha256Simple._hash || [];
-  var k = sha256Simple._k = sha256Simple._k || [];
-  var primeCounter = k[lengthProperty];
-  var isComposite = {};
-  for (var candidate = 2; primeCounter < 64; candidate++) {
-    if (!isComposite[candidate]) {
-      for (i = 0; i < 313; i += candidate) {
-        isComposite[i] = candidate;
-      }
-      hash[primeCounter] = (mathPow(candidate, .5) * maxWord) | 0;
-      k[primeCounter++] = (mathPow(candidate, 1 / 3) * maxWord) | 0;
-    }
-  }
-  str += "\x80";
-  while (str[lengthProperty] % 64 - 56) str += "\x00";
-  for (i = 0; i < str[lengthProperty]; i++) {
-    j = str.charCodeAt(i);
-    if (j >> 8) return Promise.resolve("");
-    words[i >> 2] |= j << ((3 - i) % 4) * 8;
-  }
-  words[words[lengthProperty]] = ((asciiBitLength / maxWord) | 0);
-  words[words[lengthProperty]] = (asciiBitLength);
-  for (j = 0; j < words[lengthProperty];) {
-    var w = words.slice(j, j += 16);
-    var oldHash = hash;
-    hash = hash.slice(0, 8);
-    for (i = 0; i < 64; i++) {
-      var w15 = w[i - 15], w2 = w[i - 2];
-      var a = hash[0], e = hash[4];
-      var temp1 = hash[7]
-        + (rightRotate(e, 6) ^ rightRotate(e, 11) ^ rightRotate(e, 25))
-        + ((e & hash[5]) ^ ((~e) & hash[6]))
-        + k[i]
-        + (w[i] = (i < 16) ? w[i] : (
-            w[i - 16]
-            + (rightRotate(w15, 7) ^ rightRotate(w15, 18) ^ (w15 >>> 3))
-            + w[i - 7]
-            + (rightRotate(w2, 17) ^ rightRotate(w2, 19) ^ (w2 >>> 10))
-          ) | 0);
-      var temp2 = (rightRotate(a, 2) ^ rightRotate(a, 13) ^ rightRotate(a, 22))
-        + ((a & hash[1]) ^ (a & hash[2]) ^ (hash[1] & hash[2]));
-      hash = [(temp1 + temp2) | 0].concat(hash);
-      hash[4] = (hash[4] + temp1) | 0;
-    }
-    for (i = 0; i < 8; i++) {
-      hash[i] = (hash[i] + oldHash[i]) | 0;
-    }
-  }
-  for (i = 0; i < 8; i++) {
-    for (j = 3; j + 1; j--) {
-      var b = (hash[i] >> (j * 8)) & 255;
-      result += ((b < 16) ? 0 : "") + b.toString(16);
-    }
-  }
-  return Promise.resolve(result);
-}
-
-function ensureAdminAuth(onSuccess) {
-  if (isAdminUnlocked()) {
-    onSuccess();
-    return;
-  }
-  var u = prompt("此功能已上鎖（防止其他老師誤動設定）。\n請輸入管理員帳號：");
-  if (u === null) return;
-  var p = prompt("請輸入管理員密碼：");
-  if (p === null) return;
-
-  Promise.all([sha256Simple(u.trim()), sha256Simple(p)]).then(function (res) {
-    if (res[0] === ADMIN_USER_HASH && res[1] === ADMIN_PASS_HASH) {
-      setAdminUnlocked(true);
-      onSuccess();
-    } else {
-      alert("帳號或密碼錯誤，無法進入設定或編輯模式。");
-    }
-  });
-}
-
-function changeAdminCredentialsAndDownload() {
-  if (!isAdminUnlocked()) {
-    alert("請先登入管理員帳號再變更密碼。");
-    return;
-  }
-  var newUser = prompt("請輸入新的管理員帳號（留空則維持原帳號）：");
-  if (newUser === null) return;
-  var newPass = prompt("請輸入新的管理員密碼（至少 4 個字元）：");
-  if (newPass === null) return;
-  if (newPass.length < 4) {
-    alert("新密碼至少需要 4 個字元。");
-    return;
-  }
-  var confirmPass = prompt("請再次輸入新的管理員密碼確認：");
-  if (confirmPass !== newPass) {
-    alert("兩次輸入的新密碼不一致，已取消變更。");
-    return;
-  }
-
-  var tasks = [sha256Simple(newPass)];
-  var trimmedUser = newUser.trim();
-  if (trimmedUser) {
-    tasks.unshift(sha256Simple(trimmedUser));
-  }
-
-  Promise.all(tasks).then(function (hashes) {
-    var nextUserHash = trimmedUser ? hashes[0] : ADMIN_USER_HASH;
-    var nextPassHash = trimmedUser ? hashes[1] : hashes[0];
-
-    var fullHtml = document.documentElement.outerHTML;
-    // Restore clean source from script tag if needed, or update hashes cleanly
-    var srcHtml = "<!doctype html>\n" + fullHtml;
-    srcHtml = srcHtml.replace(/var ADMIN_USER_HASH = "[^"]+";/, 'var ADMIN_USER_HASH = "' + nextUserHash + '";');
-    srcHtml = srcHtml.replace(/var ADMIN_PASS_HASH = "[^"]+";/, 'var ADMIN_PASS_HASH = "' + nextPassHash + '";');
-
-    ADMIN_USER_HASH = nextUserHash;
-    ADMIN_PASS_HASH = nextPassHash;
-
-    var blob = new Blob([srcHtml], { type: "text/html;charset=utf-8" });
-    var url = URL.createObjectURL(blob);
-    var a = document.createElement("a");
-    a.href = url;
-    a.download = "index.html";
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
-
-    alert("已產生更新好新帳密的 index.html 並開始下載！\n請將下載的 index.html 上傳覆蓋到 GitHub 儲存庫即可生效。");
-  });
 }
 
 function initApp() {
@@ -2283,13 +2163,10 @@ if (initUrl) {
 document.getElementById('btnToggleSyncPanel').onclick = function () {
   var p = document.getElementById('syncPanel');
   var isHidden = (p.className.indexOf('hidden') !== -1);
-  if (!isHidden) {{
-    p.className = 'sync-panel hidden no-print';
-    return;
-  }}
-  ensureAdminAuth(function () {{
+  if (!isHidden) { p.className = 'sync-panel hidden no-print'; return; }
+  requireAdminPassword('連線設定', function () {
     p.className = 'sync-panel no-print';
-  }});
+  });
 };
 
 document.getElementById('btnSaveSyncUrl').onclick = function () {
@@ -2346,21 +2223,13 @@ document.getElementById('btnCopyGasScript').onclick = function () {
 };
 
 document.getElementById('chkAutoPoll').onchange = restartPolling;
-document.getElementById('btnChangeCreds').onclick = function () { changeAdminCredentialsAndDownload(); };
-document.getElementById('btnLockAdmin').onclick = function () {
-  setAdminUnlocked(false);
-  if (isEditMode) toggleEditMode(false);
-  var p = document.getElementById('syncPanel');
-  if (p) p.className = 'sync-panel hidden no-print';
-  alert('已登出並重新上鎖「連線設定／教學」與「編輯題目／選項」。');
-};
 
 document.getElementById('btnNew').onclick = addNewStudent;
 document.getElementById('btnSave').onclick = saveCurrentStudent;
 document.getElementById('btnDup').onclick = duplicateCurrentStudent;
 document.getElementById('btnClear').onclick = clearCurrentForm;
 document.getElementById('btnDelCur').onclick = function () { deleteById(curId); };
-document.getElementById('btnExport').onclick = exportCSV;
+document.getElementById('btnExport').onclick = exportHTMLBackup;
 document.getElementById('searchBox').oninput = renderList;
 document.getElementById('filterGrade').onchange = renderList;
 document.getElementById('filterTeacher').onchange = renderList;
@@ -2369,13 +2238,15 @@ document.getElementById('btnDownloadPdf').onclick = downloadDirectPDF;
 document.getElementById('btnPrint').onclick = exportFullPDF;
 
 document.getElementById('btnEditMode').onclick = function () {
-  if (isEditMode) {{
-    toggleEditMode(false);
-    return;
-  }}
-  ensureAdminAuth(function () {{
-    toggleEditMode(true);
-  }});
+  if (isEditMode) { toggleEditMode(); return; }
+  requireAdminPassword('編輯題目／選項', function () { toggleEditMode(); });
+};
+
+document.getElementById('btnPwdOk').onclick = submitPwd;
+document.getElementById('btnPwdCancel').onclick = closePwdModal;
+document.getElementById('pwdInput').onkeydown = function (e) {
+  if (e.key === 'Enter') submitPwd();
+  else if (e.key === 'Escape') closePwdModal();
 };
 document.getElementById('btnExitEdit').onclick = function () { toggleEditMode(false); };
 
@@ -2491,6 +2362,5 @@ if (document.readyState === 'loading') {
   initApp();
 }
 </script>
-
-
-</body></html>
+</body>
+</html>
